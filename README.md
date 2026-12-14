@@ -417,6 +417,26 @@ The project README's existing test suite contains 11 end-to-end API tests agains
 
 ---
 
-## 🙌 Acknowledgements
+🙌 Acknowledgements
 
-- [Vonter/bmtc-
+Vonter/bmtc-gtfs – BMTC GTFS transport data.
+
+OpenStreetMap – Map data.
+
+Leaflet – Interactive mapping library.
+
+FastAPI – Backend framework.
+
+React – Frontend library.
+
+👩‍💻 Project Links
+
+Project: MargMitra – Bengaluru BMTC Companion
+
+GitHub: https://github.com/ashwinii-17/MargMitra
+
+Live Demo: https://margmitra.onrender.com/
+
+<p align="center">
+  <strong>MargMitra – Making Bengaluru Bus Travel Smarter.</strong>
+</p>
