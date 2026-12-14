@@ -1,112 +1,422 @@
-# MargMitra · ಮಾರ್ಗಮಿತ್ರ — Bengaluru BMTC companion
+# MargMitra – ಮಾರ್ಗಮಿತ್ರ
+### Bengaluru BMTC Smart Public Transport Companion
 
-A web app built on the **real BMTC GTFS feed** (`bus.zip`, published by Vonter/bmtc-gtfs, version 20261109).
-Bus numbers shown everywhere are GTFS `route_short_name` values (e.g. `500-D`, `KIA-9`, `KBS-3A`). No internal IDs are displayed, and no routes are invented.
+<p align="center">
+  <strong>Plan smarter. Travel better. Navigate Bengaluru with confidence.</strong>
+</p>
 
-**Stack:** React 18 + Vite · Tailwind CSS · Leaflet + OpenStreetMap · Recharts · FastAPI · SQLite · BFS & Dijkstra in pure Python.
-
-| Module | What it does | Data used |
-|---|---|---|
-| Dashboard | Quick search, recent journeys, favourite routes, busiest hubs | user.db, stats API |
-| Journey Planner | From/To (stop, area, or GPS) → fastest, fewest changes, minimum stops, shortest-distance options with distance, time, fare, map | stops, pattern sequences, fare_rules, trips |
-| Live Tracking | Bus positions, next stop, ETAs — **SIMULATED from the timetable, clearly labelled, not GPS** | trips + stop_times |
-| Nearby Stops | Browser geolocation (or click the map) → stops with estimated walking distance + next scheduled departures | stops |
-| Fare Estimator | Exact GTFS fare for a route + stop pair; between places; distance-based **estimate** with chart | fare_rules, fare_attributes |
-| Routes & Timetables | Search all 5,359 routes, map path, stop list, departure times by service days | routes, shapes, trips, calendar |
-| My Trips | Saved trips and journey history, favourite routes | user.db |
-| Analytics | BFS vs Dijkstra (time & distance) vs round-based BFS on one trip, or a random-pair benchmark: runtime, nodes visited, stops, distance, time | live algorithm runs |
+<p align="center">
+  <a href="https://margmitra.onrender.com/">Live Demo</a> •
+  <a href="https://github.com/ashwinii-17/MargMitra">GitHub Repository</a>
+</p>
 
 ---
 
-## Dataset
+## 🚀 Live Demo
 
-The uploaded `bus.zip.part05`. It is 17.1 MB instead of 9.4 MB and contains about 3.9 M `EF BF BD` (UTF-8 replacement-character) bytes, so it was text-converted somewhere. The tooling here detects and handles this:
+**Try MargMitra:** https://margmitra.onrender.com/
 
-* **11 of 12 GTFS files are intact (CRC-verified):** routes, stops, trips, shapes, fare_rules, fare_attributes, calendar, translations, agency, feed_info, attributions.
-* **`stop_times.txt` falls in the damaged part.** The first 1,059,190 valid rows were salvaged: 33,043 complete trips covering 3,278 of the 5,359 routes.
-* For route directions without stop_times, the stop list is **derived** from the route's real stops in `fare_rules.txt`, ordered along its real `shapes.txt` path. Checked against 334 patterns where the truth is known, this gives 99.1 % stop recall, 99.6 % precision and 99.8 % order accuracy. These routes are labelled **"Derived stops"**, their ride times are labelled **estimated**, and their timetables say the times are unavailable.
-* 674 routes have neither stop_times nor fare data in the recovered files. Only their path is shown (**"Path only"**).
+> Hosted on Render's free instance. The application may take around 50 seconds to respond after a period of inactivity while the service wakes up.
 
-**To get 100 % coverage**, re-run the two data commands below with an intact `bus.zip`. Nothing else needs to change: `build_db.py` uses a complete `stop_times.txt` automatically.
+## 📌 About the Project
+
+MargMitra (ಮಾರ್ಗಮಿತ್ರ) is a web-based public transportation companion designed for Bengaluru BMTC commuters.
+
+It helps users discover bus routes, plan journeys, explore nearby bus stops, estimate fares, check timetables, and understand route connectivity through interactive maps and transport analytics.
+
+The application uses BMTC GTFS-based transport data and graph algorithms to provide different journey-planning options.
+
+**Technology Stack:** React 18, Vite, Tailwind CSS, Leaflet, OpenStreetMap, Recharts, FastAPI, Python, SQLite, BFS and Dijkstra algorithms.
 
 ---
 
-## Setup
+## ✨ Key Features
 
-Requirements: Python 3.10+, Node 18+.
+| Feature | Description |
+|---|---|
+| Dashboard | Quick search, recent journeys, favourite routes and busiest hubs |
+| Journey Planner | Find routes using fastest, fewest changes, minimum stops and shortest-distance options |
+| Live Tracking | Simulated bus positions and next-stop information based on scheduled timetables |
+| Nearby Stops | Find nearby BMTC stops using browser geolocation or map selection |
+| Fare Estimator | Check available GTFS fares and calculate estimated fares |
+| Routes & Timetables | Search routes, explore stops, view route maps and service timetables |
+| My Trips | Save journeys, view travel history and manage favourite routes |
+| Analytics | Compare BFS and Dijkstra performance and explore route-planning statistics |
 
-```bash
-# 1. Backend
-cd backend
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+## 🚌 Journey Planning
 
-# 2. Data: from the whole zip …
-python -m ingest.extract_gtfs --zip /path/to/bus.zip
-#    … or from the split parts, in order
-python -m ingest.extract_gtfs --parts bus.zip.part00 bus.zip.part01 bus.zip.part02 bus.zip.part03 bus.zip.part04 bus.zip.part05 bus.zip.part06
+MargMitra provides multiple journey options:
 
-python -m ingest.build_db           # ~20 s → data/margmitra.db (~130 MB)
+- Fastest journey
+- Fewest bus changes
+- Minimum stops
+- Shortest-distance journey
 
-# 3. Run the API (also serves the built frontend if frontend/dist exists)
-uvicorn app.main:app --port 8000
+Each option can display journey details such as estimated travel time, distance, fare, transfers and route maps.
+
+## 🗺️ Maps & Nearby Stops
+
+- Interactive maps using Leaflet and OpenStreetMap.
+- Browser-based location detection.
+- Nearby BMTC bus stop discovery.
+- Estimated walking distance to stops.
+- Scheduled departure information where available.
+
+## 💰 Fare Estimation
+
+MargMitra uses available GTFS fare information to provide fare details.
+
+- Exact fare when a matching GTFS fare-table entry exists.
+- Estimated fare when an exact entry is unavailable.
+- Distance-based fare estimation.
+- Fare comparison and visualization.
+
+## 📊 Transport Analytics
+
+The Analytics module compares different route-search approaches:
+
+- Breadth-First Search (BFS)
+- Dijkstra's algorithm
+- Round-based BFS (RAPTOR-style)
+
+It provides comparisons involving execution time, nodes visited, stops, distance and journey duration.
+
+---
+
+## 🧠 Algorithms & Technical Approach
+
+### 1. Breadth-First Search (BFS)
+
+Used to find journeys with the minimum number of stops in an unweighted graph.
+
+### 2. Dijkstra's Algorithm
+
+Used to find optimized journeys based on weighted criteria such as travel time and distance.
+
+### 3. Round-Based BFS
+
+A RAPTOR-style approach used to identify journeys with fewer bus changes, with distance used as a tie-breaker.
+
+### 4. Transport Graph
+
+The backend builds an in-memory graph using stops, route patterns and scheduled trip information.
+
+The graph includes:
+
+- Boarding connections
+- Riding connections
+- Alighting connections
+- Walking connections between nearby stops
+
+---
+
+## 🗃️ Dataset & Data Handling
+
+The application uses BMTC GTFS transport data from [Vonter/bmtc-gtfs](https://github.com/Vonter/bmtc-gtfs).
+
+The existing recovered dataset has the following limitations:
+
+- 11 of 12 GTFS files were intact and CRC-verified.
+- The recovered `stop_times.txt` data contains 1,059,190 valid rows.
+- These rows cover 33,043 complete trips and 3,278 routes.
+- For some routes without recovered stop-time information, stop sequences are derived from available fare rules and route shapes.
+- 674 routes have neither stop-times nor fare data in the recovered files; only their paths are displayed.
+
+**Data accuracy and transparency:**
+
+- Derived stop sequences are labelled as derived.
+- Estimated travel times are labelled as estimated.
+- Exact GTFS fares are distinguished from estimated fares.
+- Live bus positions are simulated from timetable data and are not real-time GPS tracking.
+
+---
+
+## 🛠️ Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | React 18, Vite, Tailwind CSS |
+| Mapping | Leaflet, React Leaflet, OpenStreetMap |
+| Data Visualization | Recharts |
+| Backend | Python, FastAPI |
+| Database | SQLite |
+| Algorithms | BFS, Dijkstra, Round-based BFS |
+| Transport Data | GTFS |
+| Deployment | Docker, Render |
+| Version Control | Git, GitHub |
+
+---
+
+## 🏗️ System Architecture
+
+```text
+                USER
+                  |
+                  v
+          REACT FRONTEND
+           (Vite + UI)
+                  |
+                  v
+           FASTAPI BACKEND
+                  |
+          +-------+-------+
+          |               |
+          v               v
+     ROUTE ENGINE      SQLITE DB
+     BFS / DIJKSTRA    GTFS DATA
+          |               |
+          +-------+-------+
+                  |
+                  v
+        JOURNEY RESULTS
+                  |
+          +-------+-------+
+          |               |
+          v               v
+      ROUTE MAPS       ANALYTICS
 ```
 
+---
+
+## 💻 Local Installation & Setup
+
+### Prerequisites
+
+- Python 3.10+
+- Node.js 18+
+- npm
+- Git
+
+### 1. Clone the Repository
+
 ```bash
-# 4. Frontend (dev mode with hot reload; proxies /api → :8000)
+git clone https://github.com/ashwinii-17/MargMitra.git
+cd MargMitra
+```
+
+### 2. Set Up the Backend
+
+```bash
+cd backend
+
+python -m venv .venv
+```
+
+Activate the virtual environment:
+
+**Windows:**
+```powershell
+.venv\Scripts\activate
+```
+
+**Linux / macOS:**
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Prepare the GTFS Database
+
+Extract the GTFS dataset from a complete ZIP file:
+
+```bash
+python -m ingest.extract_gtfs --zip /path/to/bus.zip
+```
+
+Or extract from the available split archive parts:
+
+```bash
+python -m ingest.extract_gtfs --parts bus.zip.part00 bus.zip.part01 bus.zip.part02 bus.zip.part03 bus.zip.part04 bus.zip.part05 bus.zip.part06
+```
+
+Build the SQLite database:
+
+```bash
+python -m ingest.build_db
+```
+
+This generates:
+
+```text
+backend/data/margmitra.db
+```
+
+### 4. Start the Backend
+
+From the `backend` directory:
+
+```bash
+uvicorn app.main:app --reload --port 8000
+```
+
+Backend API:
+
+```text
+http://localhost:8000
+```
+
+Interactive API documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+### 5. Set Up the Frontend
+
+Open another terminal:
+
+```bash
 cd frontend
 npm install
-npm run dev            # http://localhost:5173
-# or a production build, served by FastAPI at http://localhost:8000
+npm run dev
+```
+
+Frontend development server:
+
+```text
+http://localhost:5173
+```
+
+### 6. Production Build
+
+```bash
+cd frontend
 npm run build
 ```
 
-Tests: `cd backend && pytest -q` runs 11 end-to-end API tests against the real database.
-
-`extract_gtfs.py` never modifies your input files. It writes extracted copies to `backend/data/gtfs/`, verifies each one's CRC-32, and refuses to write a damaged file under its real name.
+The generated production files are served by FastAPI when available.
 
 ---
 
-## How it works
+## 🔌 API Endpoints
 
-**Graph (built in memory at API start, < 1 s):**
-* 10,165 stop nodes, plus about 240 k "ride" nodes (one per position in each unique stop sequence, 7,674 line groups)
-* Edges: *board* (cost = estimated wait = half the average gap between trips, from trips.txt, clamped to 2–20 min, plus a transfer penalty), *ride* (GTFS scheduled time; distance ÷ network median scheduled speed for derived patterns), *alight*, and *walk* (stops ≤ 350 m apart)
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/meta` | GET | Application metadata |
+| `/api/stats` | GET | Transport statistics |
+| `/api/places?q=` | GET | Search places |
+| `/api/stops/nearby` | GET | Nearby bus stops |
+| `/api/stops/{key}/departures` | GET | Stop departures |
+| `/api/routes` | GET | Search routes |
+| `/api/routes/{key}` | GET | Route information |
+| `/api/routes/{key}/timetable` | GET | Route timetable |
+| `/api/plan` | POST | Journey planning |
+| `/api/fare/route` | GET | GTFS route fare |
+| `/api/fare/estimate` | GET | Estimated fare |
+| `/api/live/buses` | GET | Simulated bus positions |
+| `/api/live/trip` | GET | Simulated trip information |
+| `/api/journeys` | GET / POST / PATCH / DELETE | Journey management |
+| `/api/favourites` | GET / POST / DELETE | Favourite routes |
+| `/api/analytics/compare` | POST | Algorithm comparison |
+| `/api/analytics/benchmark` | GET | Route benchmark |
 
-**Algorithms (`backend/app/network.py`):**
-* **BFS**: unweighted search on the stop graph → minimum stops. The stop path is then covered greedily with the fewest bus runs.
-* **Dijkstra**: on the stop+ride graph, weighted by time or by distance, multi-source/multi-target (a "place" = every bay with that name).
-* **Round-based BFS** (RAPTOR-style, without clock times): fewest buses, tie-broken by distance.
+Interactive API documentation is available at:
 
-**Honesty rules in the UI:**
-* Fares: green "GTFS fare table" when the exact (route, origin, destination) row exists, otherwise amber "Estimated". Estimates use the median real fare for that bus class at that on-route distance.
-* Times: "Timetable" vs "Estimated". Waiting time is always an estimate.
-* Live: a permanent violet "SIMULATED FROM TIMETABLE · NOT LIVE GPS" banner. Positions are interpolated from scheduled departures.
-* Walking distance: straight line × 1.3 at 4.5 km/h, labelled as an estimate.
+`http://localhost:8000/docs`
 
-## API (selected)
+---
 
-`GET /api/meta` · `GET /api/stats` · `GET /api/places?q=` · `GET /api/stops/nearby?lat&lon&radius` · `GET /api/stops/{key}/departures` ·
-`GET /api/routes?q=&service=` · `GET /api/routes/{key}` · `GET /api/routes/{key}/timetable` · `POST /api/plan` ·
-`GET /api/fare/route` · `GET /api/fare/estimate` · `GET /api/live/buses` · `GET /api/live/trip` ·
-`GET|POST|PATCH|DELETE /api/journeys` · `GET|POST|DELETE /api/favourites` · `POST /api/analytics/compare` · `GET /api/analytics/benchmark`
+## 📁 Project Structure
 
-Interactive docs: http://localhost:8000/docs
-
-## Project layout
-
+```text
+MargMitra/
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── network.py
+│   │   └── userdb.py
+│   │
+│   ├── ingest/
+│   │   ├── extract_gtfs.py
+│   │   └── build_db.py
+│   │
+│   ├── tests/
+│   │   └── test_api.py
+│   │
+│   ├── requirements.txt
+│   └── schema.sql
+│
+├── frontend/
+│   ├── src/
+│   │   ├── pages/
+│   │   └── components/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── Dockerfile
+├── start.sh
+├── .dockerignore
+├── .gitignore
+└── README.md
 ```
-backend/
-  app/main.py        FastAPI routes
-  app/network.py     graph + BFS / Dijkstra / round-based BFS + itinerary/fare assembly
-  app/userdb.py      trips, favourites, analytics history (data/user.db)
-  ingest/extract_gtfs.py   rebuild zip from parts, CRC check, salvage stop_times
-  ingest/build_db.py       GTFS → SQLite, derived patterns, fare curve, validation
-  ingest/schema.sql
-  tests/test_api.py
-frontend/
-  src/pages/         Dashboard, Planner, Live, Nearby, Fare, RoutesPage, Trips, Analytics
-  src/components/    ui.jsx (badges, search boxes), MapKit.jsx (Leaflet helpers, bus icon)
+
+---
+
+## 🚀 Deployment
+
+MargMitra is deployed using Docker on Render.
+
+**Deployment details:**
+
+- Platform: Render
+- Service type: Web Service
+- Environment: Docker
+- Backend: FastAPI
+- Frontend: React production build
+- Database: SQLite
+- Repository: GitHub
+
+**Live application:** https://margmitra.onrender.com/
+
+The deployment downloads the main SQLite transport database from the project's GitHub Release when required.
+
+**Hosting limitations:**
+- The free Render instance may spin down after inactivity.
+- Initial requests after inactivity may take around 50 seconds or more.
+- The free instance uses ephemeral storage, so user-created data may not persist through restarts or redeployments.
+
+---
+
+## 🧪 Testing
+
+Run backend tests:
+
+```bash
+cd backend
+pytest -q
 ```
 
-Data: BMTC GTFS by Vonter (github.com/Vonter/bmtc-gtfs). Map © OpenStreetMap contributors, © CARTO.
+The project README's existing test suite contains 11 end-to-end API tests against the transport database.
+
+---
+
+## ⚠️ Important Notes
+
+1. Bus numbers displayed in the application use GTFS `route_short_name` values.
+2. Live bus tracking is simulated using timetable information; it is not connected to real-time GPS feeds.
+3. Some route stop sequences and journey times are derived or estimated because of limitations in the recovered dataset.
+4. Fare estimates are clearly distinguished from exact GTFS fare-table results.
+5. Walking distances and waiting times are estimates.
+
+---
+
+## 🔮 Future Enhancements
+
+- Integration of verified real-time BMTC GPS feeds, if made available.
+- Improved GTFS data coverage.
+- More accurate live arrival predictions.
+- Enhanced accessibility features.
+- Improved mobile experience.
+- Additional transport analytics and route recommendations.
+
+---
+
+## 🙌 Acknowledgements
+
+- [Vonter/bmtc-
